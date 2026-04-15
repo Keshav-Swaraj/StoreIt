@@ -8,7 +8,7 @@ import { constructFileUrl, getFileType, parseStringify } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/actions/user.actions";
 
-const handleError = (error: any, message: string) => {
+const handleError = (error: unknown, message: string) => {
   console.log(`[STORAGE_ERROR] ${message}:`, error.message || error);
   if (error.code === 400 && error.message.includes("owner")) {
     console.error("CRITICAL: The 'owner' attribute is missing from your 'Files' table in Appwrite. Please ensure it is created as a String.");
