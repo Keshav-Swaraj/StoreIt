@@ -8,8 +8,11 @@ import { constructFileUrl, getFileType, parseStringify } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/actions/user.actions";
 
-const handleError = (error: unknown, message: string) => {
-  console.log(error, message);
+const handleError = (error: any, message: string) => {
+  console.log(`[STORAGE_ERROR] ${message}:`, error.message || error);
+  if (error.code === 400 && error.message.includes("owner")) {
+    console.error("CRITICAL: The 'owner' attribute is missing from your 'Files' table in Appwrite. Please ensure it is created as a String.");
+  }
   throw error;
 };
 
@@ -164,7 +167,7 @@ export const updateFileUsers = async ({
     revalidatePath(path);
     return parseStringify(updatedFile);
   } catch (error) {
-    handleError(error, "Failed to rename file");
+    handleError(error, "Failed to update file users");
   }
 };
 
@@ -189,7 +192,7 @@ export const deleteFile = async ({
     revalidatePath(path);
     return parseStringify({ status: "success" });
   } catch (error) {
-    handleError(error, "Failed to rename file");
+    handleError(error, "Failed to delete file");
   }
 };
 
@@ -231,6 +234,6 @@ export async function getTotalSpaceUsed() {
 
     return parseStringify(totalSpace);
   } catch (error) {
-    handleError(error, "Error calculating total space used:, ");
+    handleError(error, "Error calculating total space used");
   }
 }

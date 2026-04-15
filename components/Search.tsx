@@ -25,16 +25,18 @@ const Search = () => {
       if (debouncedQuery.length === 0) {
         setResults([]);
         setOpen(false);
-        return router.push(path.replace(searchParams.toString(), ""));
+        const params = new URLSearchParams(window.location.search);
+        params.delete("query");
+        return router.push(`${path}?${params.toString()}`);
       }
 
       const files = await getFiles({ types: [], searchText: debouncedQuery });
-      setResults(files.documents);
+      setResults(files.documents || []);
       setOpen(true);
     };
 
     fetchFiles();
-  }, [debouncedQuery]);
+  }, [debouncedQuery, path, router, searchParams]);
 
   useEffect(() => {
     if (!searchQuery) {
@@ -46,8 +48,11 @@ const Search = () => {
     setOpen(false);
     setResults([]);
 
+    const params = new URLSearchParams(window.location.search);
+    params.set("query", query);
+    
     router.push(
-      `/${file.type === "video" || file.type === "audio" ? "media" : file.type + "s"}?query=${query}`,
+      `/${file.type === "video" || file.type === "audio" ? "media" : file.type + "s"}?${params.toString()}`,
     );
   };
 

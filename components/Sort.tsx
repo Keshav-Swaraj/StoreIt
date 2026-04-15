@@ -15,7 +15,9 @@ const Sort = () => {
   const router = useRouter();
 
   const handleSort = (value: string) => {
-    router.push(`${path}?sort=${value}`);
+    const params = new URLSearchParams(window.location.search);
+    params.set("sort", value);
+    router.push(`${path}?${params.toString()}`);
   };
 
   return (
